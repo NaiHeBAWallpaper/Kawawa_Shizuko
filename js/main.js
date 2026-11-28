@@ -53,7 +53,8 @@ const subtitleLocales = {
 	Chinese: 'zh-Hans',
 	TraditionalChinese: 'zh-Hant',
 	Japanese: 'ja',
-	Korean: 'ko'
+	Korean: 'ko',
+	Thai: 'th'
 };
 
 const CHARACTER = 'Shizuko';
@@ -74,14 +75,15 @@ const AUDIO_DETAIL = [
 				"Heehee. Welcome back, Master."
 			],
 			Chinese: [
-				"欸嘿嘿，欢迎回来~主人~"
+				"诶嘿嘿，欢迎您回来～主人～？"
 			],
 			TraditionalChinese: [
 				"呵呵，歡迎回來～主人～？"
 			],
 			Korean: [
 				"후후후, 다녀오셨어요-주인─님."
-			]
+			],
+			Thai: ["ฮุฮุ กลับมาแล้วเหรอคะ นายท่าน~"]
 		}
 	},
 	{
@@ -93,43 +95,45 @@ const AUDIO_DETAIL = [
 				"You bet I am! I'm slacking off as we speak!"
 			],
 			Chinese: [
-				"对哦，如你所见，现在进行时的偷懒中。"
+				"对的呀~您没看错，我现在摸鱼摸得正开心呢~"
 			],
 			TraditionalChinese: [
 				"就是說呀～就跟老師看到的一樣，我正在偷懶ING喔～"
 			],
 			Korean: [
 				"네에네에~ 보시다시피 현재진행형으로 땡땡이 중이에요오~"
-			]
+			],
+			Thai: ["ค่า ค่า~ อย่างที่เห็นตอนนี้... ฉันกำลังโดดงานอยู่~"]
 		}
 	},
 	{
 		dialog: {
 			Japanese: [
 				"……不思議ですね。こういうことはしちゃいけないって、気を張ってなきゃって、ずっと思ってたはずなんですが……。",
-				"先生と一緒にいると……。",
-				"なんだか、気が抜けちゃうって言うか……。"
+				"先生と一緒にいると……。なんだか、気が抜けちゃうって言うか……。",
+				"先生と一緒にいると……。なんだか、気が抜けちゃうって言うか……。"
 			],
 			English: [
 				"It's a little funny. Technically, this is against the rules.",
 				"But when I'm with you...",
-				"I just can't help but relax."
+				"But when I'm with you..."
 			],
 			Chinese: [
-				"真不可思议呢，明明不能做这样的事，明明必须要振作起来的，明明一直是这样想的……",
-				"和老师在一起就……",
-				"总感觉，就会放松下来……"
+				"……真不可思议啊。明明知道自己不能偷懒，明明知道要打起精神来……明明一直都是这么想的来着……",
+				"但是只要和老师在一起……总感觉一点干劲都没有了……",
+				"但是只要和老师在一起……总感觉一点干劲都没有了……"
 			],
 			TraditionalChinese: [
 				"……真是不可思議呢。明明不能做這種事，應該要打起精神才行，我一直都是這麼想的說……",
 				"只要和老師待在一起……總覺得力氣都不見了……",
-				"總感覺，就會放鬆下來……"
+				"只要和老師待在一起……總覺得力氣都不見了……"
 			],
 			Korean: [
 				"참 신기해요. 이런 거, 원래는 해서는 안 되는 일인데…",
 				"선생님과 같이 있다 보면… 마음이 편해져서…",
-				"그냥 쉬지 않을 수 없어"
-			]
+				"선생님과 같이 있다 보면… 마음이 편해져서…"
+			],
+			Thai: ["น่าแปลกจริงๆ นะคะ เรื่องแบบนี้... ปกติไม่ควรทำแท้ๆ...","แต่พอได้อยู่กับคุณครูแล้ว...","แต่พอได้อยู่กับคุณครูแล้ว..."]
 		}
 	},
 	{
@@ -143,8 +147,8 @@ const AUDIO_DETAIL = [
 				"It's your fault I've changed so much, so it's time you owe up to it."
 			],
 			Chinese: [
-				"喂，老师，来这里",
-				"……你会负起把我变成这样的责任的吧？"
+				"来呀，老师？请您到这边来。",
+				"……是您让我变成这个样子的，您会负责的吧？"
 			],
 			TraditionalChinese: [
 				"來吧，老師？請到這邊來。",
@@ -153,7 +157,8 @@ const AUDIO_DETAIL = [
 			Korean: [
 				"자아, 제 옆에 앉아주세요. 선생님.",
 				"절 이렇게 만들어버린 이상, 책임져 주셔야해요?"
-			]
+			],
+			Thai: ["คือว่าช่วยมานั่งข้างๆ ฉันหน่อยสิคะ คุณครูคะ","มาทำให้ฉันกลายเป็นแบบนี้ ต้องรับผิดชอบด้วยนะคะ?"]
 		}
 	}
 ];
@@ -265,7 +270,7 @@ function playVoiceline() {
 			track.play().catch(finish);
 
 			if (dialogBox) {
-				textbox.textContent = dialog[window.selectedLanguage][index];
+				textbox.textContent = getSubtitleText(dialog, window.selectedLanguage, index);
 				textbox.style.opacity = 1;
 			}
 		},
@@ -435,6 +440,16 @@ function setMouse(event) {
 	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
 }
 
+function getSubtitleText(dialog, language, index) {
+	let text = dialog?.[language]?.[index];
+	if (text == null && language === 'Thai') {
+		language = 'English';
+		text = dialog?.[language]?.[index];
+	}
+	textbox.lang = subtitleLocales[language];
+	return text ?? "";
+}
+
 function updateSubtitleLanguage() {
 	let language = subtitleLanguagePreference;
 	if (language === 'auto') {
@@ -448,6 +463,8 @@ function updateSubtitleLanguage() {
 			language = 'Japanese';
 		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
 			language = 'Korean';
+		} else if (primary === 'th' || primary === 'thai') {
+			language = 'Thai';
 		} else {
 			language = 'English';
 		}
@@ -457,7 +474,7 @@ function updateSubtitleLanguage() {
 	window.selectedLanguage = language;
 	textbox.lang = subtitleLocales[language];
 	const clip = currentTracks.at(-1);
-	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
+	if (dialogBox && clip) textbox.textContent = getSubtitleText(clip.dialog, language, clip.index);
 }
 
 function init() {
