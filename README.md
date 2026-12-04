@@ -1,3 +1,5 @@
+![Kawawa Shizuko wallpaper preview](assets/loading.jpg)
+
 # Kawawa Shizuko
 
 A Blue Archive web wallpaper for Wallpaper Engine.
